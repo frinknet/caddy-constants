@@ -1,0 +1,8 @@
+{
+	const v global
+}
+
+:80 {
+	const v site
+	respond "{v}"
+}

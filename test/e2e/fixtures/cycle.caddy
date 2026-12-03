@@ -1,0 +1,5 @@
+:80 {
+	const a {b}
+	const b {a}
+	respond "{a}"
+}

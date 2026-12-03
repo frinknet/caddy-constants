@@ -1,0 +1,12 @@
+(snip) {
+	respond "in={shared}:other={other}"
+}
+
+:80 {
+	const {
+		shared site-shared
+		other other-val
+	}
+	import snip
+	respond "after={shared}:other={other}"
+}

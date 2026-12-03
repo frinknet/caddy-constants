@@ -1,0 +1,11 @@
+(inner) {
+respond inner={args[0]}
+}
+(outer) {
+respond inner={args[0]}
+respond outer={args[0]}
+}
+:80 {
+respond inner=passed
+respond outer=passed
+}

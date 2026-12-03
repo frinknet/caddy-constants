@@ -1,0 +1,8 @@
+{
+	const base root
+	const full /srv/{base}
+}
+
+:80 {
+	root * {full}
+}

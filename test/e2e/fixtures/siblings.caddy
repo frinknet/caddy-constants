@@ -1,0 +1,10 @@
+:80 {
+	const v site
+	handle /a {
+		const v aaa
+		respond "{v}"
+	}
+	handle /b {
+		respond "{v}"
+	}
+}

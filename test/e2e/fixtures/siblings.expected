@@ -1,0 +1,8 @@
+:80 {
+handle /a {
+respond aaa
+}
+handle /b {
+respond site
+}
+}

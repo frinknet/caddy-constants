@@ -1,0 +1,9 @@
+(s) {
+	const got {args[0]}
+	respond "{got}"
+}
+
+:80 {
+	const who world
+	import s "{who}"
+}

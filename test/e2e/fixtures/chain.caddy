@@ -1,0 +1,8 @@
+:80 {
+	const {
+		a {b}
+		b {c}
+		c leaf
+	}
+	respond "{a}"
+}

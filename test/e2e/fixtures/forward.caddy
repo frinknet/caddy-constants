@@ -1,0 +1,6 @@
+:80 {
+	const a {b}
+	const b {c}
+	const c ok
+	respond "{a}"
+}

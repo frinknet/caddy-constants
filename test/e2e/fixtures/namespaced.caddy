@@ -1,0 +1,5 @@
+:80 {
+	const root /srv/www
+	const host myhost
+	respond "{const.root}:{const.host}:{host}"
+}

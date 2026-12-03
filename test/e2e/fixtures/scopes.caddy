@@ -1,0 +1,15 @@
+(site) {
+	const root /srv/www
+	handle /a {
+		const local base
+		respond "{root}:{local}"
+	}
+	handle /b {
+		respond "{root}:{local}"
+	}
+}
+
+:80 {
+	const root /srv/www
+	import site
+}

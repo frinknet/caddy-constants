@@ -1,0 +1,62 @@
+{
+	default_bind 127.0.0.1
+	http_port 18080
+	admin off
+}
+
+(const_arg_snippet) {
+	const snip_env {args[0]}
+	const snip_chained {snip_env}-{args[1]}
+	handle /snip-arg {
+		respond "env={snip_env}:chained={snip_chained}:all={args[:]}:parent={parent_const}" 200
+	}
+}
+
+(const_inherit_snippet) {
+	handle /snip-inherit {
+		respond "parent={parent_const}:override={local_override}" 200
+	}
+}
+
+127.0.0.1:18080 {
+	const {
+		parent_const from-site
+		shared_const site-shared
+		local_override base-val
+		chain_3 leaf
+		chain_2 {chain_3}-2
+		chain_1 {chain_2}-1
+		quoted_arg "hello world"
+	}
+	const inline_const inline-ok
+
+	import const_arg_snippet prod "{quoted_arg}"
+	import const_inherit_snippet
+	import conf.d/const-import.conf
+
+	handle /chain-and-inline {
+		respond "chain={chain_1}:inline={inline_const}:shared={shared_const}" 200
+	}
+
+	handle /scope-shadow {
+		const local_override shadowed-in-handler
+		const handler_only only-here
+		respond "override={local_override}:handler={handler_only}:shared={shared_const}" 200
+	}
+
+	handle /scope-fallthrough {
+		respond "override={local_override}:handler={handler_only}:shared={shared_const}" 200
+	}
+
+	handle /placeholders {
+		respond "{shared_const}:{http.request.method}:{http.request.uri.path}" 200
+	}
+
+	respond "not-found:{shared_const}" 404
+}
+
+127.0.0.1:18081 {
+	const site_root site-b
+	root * {site_root}
+	file_server
+}

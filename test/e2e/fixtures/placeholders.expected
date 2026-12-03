@@ -1,0 +1,3 @@
+:80 {
+respond kept:{host}:{http.request.method}
+}

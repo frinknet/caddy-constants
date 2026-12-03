@@ -1,0 +1,6 @@
+import sub/defs.conf
+
+:80 {
+	import inner
+	respond "{v}"
+}

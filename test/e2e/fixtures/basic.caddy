@@ -1,0 +1,10 @@
+{
+	const site example.com
+	const root /srv/www/{site}
+}
+
+:80 {
+	const inline ok
+	root * {root}
+	file_server
+}

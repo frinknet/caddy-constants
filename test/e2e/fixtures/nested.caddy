@@ -1,0 +1,10 @@
+:80 {
+	const a one
+	handle /x {
+		const b two
+		handle /y {
+			const c three
+			respond "{a}{b}{c}"
+		}
+	}
+}

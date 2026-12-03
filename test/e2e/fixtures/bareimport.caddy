@@ -1,0 +1,5 @@
+import defs.conf
+
+:80 {
+	respond "ok"
+}

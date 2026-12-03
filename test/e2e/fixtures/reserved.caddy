@@ -1,0 +1,4 @@
+:80 {
+	const host myhost
+	respond "{host}"
+}

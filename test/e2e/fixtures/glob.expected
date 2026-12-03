@@ -1,0 +1,4 @@
+:80 {
+respond a:{shared}
+respond b:{shared}
+}

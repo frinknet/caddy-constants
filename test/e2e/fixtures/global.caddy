@@ -1,0 +1,7 @@
+{
+	const g global-val
+}
+
+:80 {
+	respond "{g}"
+}

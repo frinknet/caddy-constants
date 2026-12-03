@@ -1,0 +1,6 @@
+:80 {
+handle /x {
+respond handler
+}
+respond site
+}

@@ -1,0 +1,7 @@
+(snip) {
+respond in={shared}:other={other}
+}
+:80 {
+respond in=site-shared:other=other-val
+respond after=site-shared:other=other-val
+}

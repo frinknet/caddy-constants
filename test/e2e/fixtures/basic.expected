@@ -1,0 +1,6 @@
+{
+}
+:80 {
+root * /srv/www/example.com
+file_server
+}

@@ -1,0 +1,16 @@
+(site) {
+handle /a {
+respond /srv/www:base
+}
+handle /b {
+respond /srv/www:{local}
+}
+}
+:80 {
+handle /a {
+respond /srv/www:base
+}
+handle /b {
+respond /srv/www:{local}
+}
+}

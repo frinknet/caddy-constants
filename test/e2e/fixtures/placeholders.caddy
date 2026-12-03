@@ -1,0 +1,4 @@
+:80 {
+	const p kept
+	respond "{p}:{host}:{http.request.method}"
+}

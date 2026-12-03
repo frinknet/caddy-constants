@@ -1,0 +1,4 @@
+:80 {
+	import nope/*.conf
+	respond "ok"
+}

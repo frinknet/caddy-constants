@@ -1,0 +1,11 @@
+(inner) {
+respond inner=inner-val
+}
+(outer) {
+respond inner=inner-val
+respond outer=outer-val
+}
+:80 {
+respond inner=inner-val
+respond outer=outer-val
+}

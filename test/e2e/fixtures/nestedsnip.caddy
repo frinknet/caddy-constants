@@ -1,0 +1,14 @@
+(inner) {
+	const i inner-val
+	respond "inner={i}"
+}
+
+(outer) {
+	const o outer-val
+	import inner
+	respond "outer={o}"
+}
+
+:80 {
+	import outer
+}

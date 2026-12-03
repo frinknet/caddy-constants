@@ -1,0 +1,5 @@
+:80 {
+	const k first
+	const k second
+	respond "{k}"
+}

@@ -1,0 +1,13 @@
+(inner) {
+	const i {args[0]}
+	respond "inner={i}"
+}
+
+(outer) {
+	import inner "{args[0]}"
+	respond "outer={args[0]}"
+}
+
+:80 {
+	import outer passed
+}

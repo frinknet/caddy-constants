@@ -1,0 +1,6 @@
+:80 {
+	const p /api
+	handle {p}/* {
+		respond "api"
+	}
+}
