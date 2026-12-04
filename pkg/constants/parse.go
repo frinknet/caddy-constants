@@ -76,7 +76,7 @@ func collectSnippets(tokens []caddyfile.Token) map[string][]caddyfile.Token {
 				i++
 				continue
 			}
-			name := strings.TrimSuffix(strings.TrimPrefix(t.Text, "("), ")")
+			name := strings.TrimPrefix(strings.TrimSuffix(strings.TrimPrefix(t.Text, "("), ")"), Sigil)
 			body := make([]caddyfile.Token, end-i-2)
 			copy(body, tokens[i+2:end])
 			snippets[name] = body

@@ -59,6 +59,40 @@ block may shadow an inherited const. A const declared in a snippet is visible
 only inside that snippet, so a block const used by a snippet stays readable in
 the block after the snippet is imported.
 
+## Snippets and sigils
+
+A snippet is a named block that `import` expands in place, with the import's
+arguments filling `{args[n]}` and `{args[:]}`:
+
+    (site) {
+        {args[0]} {
+            root * /srv/www/{args[0]}
+        }
+    }
+
+    import site example.com
+
+A snippet definition is marked promotable with a leading `!` in its name,
+`(!site)`. The mark is stripped where the definition is emitted, so Caddy
+never sees it, and from that point on the bare name is itself an import of the
+snippet. A shared file can therefore define a snippet once and have any file
+that is inlined use it by name:
+
+    # base.caddy
+    (!host:site) {
+        {args[0]} {
+            root * /srv/www/{args[0]}
+        }
+    }
+
+    # Caddyfile
+    import base.caddy
+    host:site example.com
+
+Sigils resolve in the same pass that inlines imports, so a definition reached
+through a const path (`import {dir}/file`) is just as usable as one in a
+literal import.
+
 ## API
 
     expand, err := constants.Expand(body)            // no file imports
@@ -67,20 +101,64 @@ the block after the snippet is imported.
 `ExpandInWithConsts` also returns a read-only `*Consts` snapshot of the resolved
 values keyed by scope.
 
-File imports (literal and glob) are inlined first so that snippets and consts
-defined in imported files are visible to the expansion. Snippet imports and
-missing files are left untouched, so native Caddy handles them exactly as stock
-Caddy would. A Caddyfile with no const directives is returned unchanged.
+## How imports are handled
+
+The plugin is a preprocessor: it rewrites the Caddyfile text before Caddy's own
+adapter parses it. Caddy has no `const`, so the plugin must delete `const` lines
+and substitute `{name}` in the text itself. That is why it inlines file imports
+instead of leaving them for Caddy: a const defined in an imported file is only
+visible to the substitution once the plugin has read that file. Deferring the
+import would inline it too late, after the const pass, and `{name}` would
+survive as a runtime placeholder.
+
+An import is treated as a file when its substituted path contains a `/` (or a
+glob); anything else is a bare-name snippet reference. The three cases split by
+who owns them:
+
+- **File import** (`import dir/file`, `import {dir}/file`, globs): inlined by
+  the plugin, in the same pass that resolves consts, so its snippets, sigils,
+  and top-level consts join the importing scope.
+- **Snippet import** (`import name args`): expanded by the plugin when it knows
+  the snippet; otherwise emitted untouched for Caddy, which resolves it or
+  raises its usual error.
+- **Sigil** (`(!name)` plus a bare `name` use): plugin-only surface, always
+  fully expanded. Caddy cannot parse the mark or a bare name, so a sigil is
+  never deferred.
+
+## Runtime placeholders for templates
+
+The same consts are also available at request time. Add the `consts` directive
+to a site (or handler) and every const in scope is set as a request placeholder
+named `const.<name>`, which a template reads with Caddy's `ph`:
+
+```caddyfile
+example.com {
+    const thing authors.bet
+    consts
+    templates
+}
+```
+
+```html
+{{ph "const.thing"}}
+```
+
+`consts` loads the file scope, the scope named by its optional argument, and the
+request's own site scope. The values come from the read-only snapshot, so a
+template can read a const but never change it. The snapshot is filled by the
+binary that links this module: call `constants.SetActive` with the `*Consts`
+returned by `ExpandInWithConsts` at config load.
 
 ## Layout
 
-- `constants.go` — the plugin entry point; the package is otherwise empty.
+- `constants.go` — the plugin entry point; blank-imports pkg/constants so the `consts` directive registers.
 - `pkg/constants/` — the expansion:
-  - `expand.go` — the token walk and scope recursion;
+  - `expand.go` — the single-pass token walk, import inlining, and scope recursion;
   - `parse.go` — const collection, imports, and snippet handling;
   - `resolve.go` — chaining and placeholder preservation;
   - `reserved.go` — the reserved runtime placeholder names;
   - `persist.go` — the read-only `Consts` snapshot.
+  - `runtime.go` — the `consts` HTTP handler and Caddyfile directive.
 - `test/` — `unit.sh` and `e2e.sh`.
 - `www/` — the shipped demo site and Caddyfile.
 

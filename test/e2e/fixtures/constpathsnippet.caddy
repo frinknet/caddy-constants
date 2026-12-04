@@ -1,0 +1,6 @@
+const d sub
+import {d}/defs.conf
+
+:80 {
+	import inner
+}

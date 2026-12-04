@@ -1,0 +1,5 @@
+(!host:site) {
+	{args[0]} {
+		root * /srv/www/{args[0]}
+	}
+}
